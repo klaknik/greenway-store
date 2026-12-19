@@ -40,26 +40,22 @@ def extract_code(item: dict) -> str | None:
 
 
 def fetch_product_json(session: requests.Session, code: str, referer_url: str | None):
-    # Подставь точный URL из Request URL во вкладке Headers этого запроса, если он отличается
-    candidates = [
-        f"https://greenwayglobal.com/api/shop/products/{code}/",
-        f"https://greenwayglobal.com/shop/api/products/{code}/",
-    ]
+    url = f"https://pyapi.greenwaystart.com/pyapi/v1/greenway/shop/product/{code}/"
     headers = dict(HEADERS)
     if referer_url:
         headers["Referer"] = referer_url
 
-    for url in candidates:
-        try:
-            resp = session.get(url, headers=headers, timeout=15)
-            if resp.status_code == 200:
-                data = resp.json()
-                if isinstance(data, dict) and "data" in data and isinstance(data["data"], dict):
-                    data = data["data"]
-                if isinstance(data, dict) and "stock_product" in data:
-                    return data
-        except Exception:
-            continue
+    try:
+        resp = session.get(url, headers=headers, timeout=15)
+        if resp.status_code != 200:
+            return None
+        data = resp.json()
+        if isinstance(data, dict) and isinstance(data.get("data"), dict):
+            data = data["data"]
+        if isinstance(data, dict) and "stock_product" in data:
+            return data
+    except Exception:
+        return None
     return None
 
 
