@@ -126,20 +126,6 @@
     "gw_url": "https://greenwayglobal.com/shop/brands/biotrim/03301"
   },
   {
-    "id": 202,
-    "category": "biotrim",
-    "category_name": "Чистка и стирка BioTrim",
-    "subcategory": "cleaners",
-    "subcategory_name": "Очищение",
-    "title": "Очищающий порошок BioTrim Mystik",
-    "short_desc": "Кислородное экспресс-удаление налета и дезинфекция",
-    "full_desc": "Кислородный порошок растворяется в горячей воде, вступая в активную реакцию. Эффективно устраняет темный налет от чая и кофе на посуде и термосах, отбеливает текстиль и дезинфицирует кухонные приборы.",
-    "price": 510,
-    "volume": "160 г",
-    "img": "images/biotrim-mystik-powder.jpg",
-    "gw_url": "https://greenwayglobal.com/shop/brands/biotrim/03302"
-  },
-  {
     "id": 203,
     "category": "biotrim",
     "category_name": "Чистка и стирка BioTrim",
