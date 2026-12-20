@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Greenway Экомаркет</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
       --primary: #107c41;
@@ -221,7 +222,6 @@
       cursor: pointer;
     }
 
-    /* Нижний таббар */
     .bottom-nav {
       background: #ffffff;
       border-top: 1px solid var(--border);
@@ -273,7 +273,6 @@
       display: none;
     }
 
-    /* Модальные окна */
     .modal-overlay {
       display: none;
       position: fixed;
@@ -348,13 +347,8 @@
       margin: 14px 0 10px;
     }
 
-    .promo-input-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    .promo-input-row input {
-      flex: 1;
+    .promo-section input {
+      width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -362,20 +356,10 @@
       text-transform: uppercase;
     }
 
-    .promo-input-row button {
-      padding: 10px 16px;
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .promo-alert {
-      font-size: 12px;
-      margin-top: 6px;
-      min-height: 16px;
+    .promo-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 5px;
     }
 
     .order-summary {
@@ -447,6 +431,7 @@
       line-height: 1.6;
       color: var(--text);
     }
+
     .info-modal-body h4 {
       margin: 12px 0 4px;
       color: var(--primary);
@@ -460,12 +445,14 @@
       border-radius: 10px;
       border: 1px solid var(--border);
     }
+
     .faq-item h4 {
       font-size: 13px;
       font-weight: 700;
       color: var(--primary);
       margin-bottom: 4px;
     }
+
     .faq-item p {
       font-size: 12px;
       color: var(--text-muted);
@@ -503,7 +490,6 @@
       </section>
     </div>
 
-    <!-- Обновлённый таббар (Каталог убран, добавлен FAQ) -->
     <nav class="bottom-nav">
       <button class="nav-item active" onclick="navToHome(this)">
         <span class="nav-icon">🏠</span>
@@ -547,7 +533,7 @@
         </div>
         <div class="faq-item">
           <h4>Как оплатить и подтвердить заказ?</h4>
-          <p>После отправки заказа через корзину, данные копируются в буфер обмена. Отправьте их в чат боту — наш менеджер проверит наличие и пришлёт реквизиты для оплаты.</p>
+          <p>После оформления заказа в корзине он передаётся менеджеру — мы проверим наличие, учтём промокод (если указан) и пришлём реквизиты для оплаты в чат.</p>
         </div>
       </div>
       <button class="btn-final" style="margin-top: 12px;" onclick="closeFaqModal()">Закрыть</button>
@@ -579,7 +565,7 @@
     </div>
   </div>
 
-  <!-- Модальное окно доставки (без спойлеров промокода) -->
+  <!-- Модальное окно доставки -->
   <div class="modal-overlay" id="deliveryModal">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -601,7 +587,7 @@
     </div>
   </div>
 
-  <!-- Модальное окно корзины (скрытое поле промокода) -->
+  <!-- Модальное окно корзины -->
   <div class="modal-overlay" id="cartModal">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -611,16 +597,11 @@
 
       <div id="cartItemsList"></div>
 
-      <!-- Промокод без подсказки -->
       <div class="promo-section">
-        <div class="promo-input-row">
-          <input type="text" id="promoInput" placeholder="Промокод">
-          <button type="button" onclick="applyPromoCode()">Применить</button>
-        </div>
-        <div class="promo-alert" id="promoAlert"></div>
+        <input type="text" id="promoInput" placeholder="Промокод (если есть)">
+        <div class="promo-note">Менеджер проверит и учтёт промокод при подтверждении заказа.</div>
       </div>
 
-      <!-- Сводка сумм -->
       <div class="order-summary">
         <div class="sum-row">
           <span>Сумма товаров:</span>
@@ -646,7 +627,25 @@
   </div>
 
   <script>
+    // ВСТАВЬ СЮДА СВОЮ НАСТОЯЩУЮ ССЫЛКУ ИЗ GOOGLE APPS SCRIPT (без "_example")
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby5_pWJg1U_2uBv4056n6W-f9e4e_example/exec";
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    const isTelegram = Boolean(tg && tg.initData);
+
+    if (isTelegram) {
+      tg.ready();
+      tg.expand();
+    }
+
+    function showNotice(text, onOk) {
+      if (isTelegram && typeof tg.showAlert === 'function') {
+        tg.showAlert(text, onOk);
+      } else {
+        alert(text);
+        if (onOk) onOk();
+      }
+    }
 
     const CATEGORY_MAP = {
       'fibers': 'Дом (Green Fiber)',
@@ -676,9 +675,7 @@
     };
 
     let allProducts = [];
-    let cart = {}; 
-    let isPromoFree = false;
-    let activePromo = "";
+    let cart = {};
 
     function getItemTitle(p) {
       return p.title || p.name || 'Товар Greenway';
@@ -847,35 +844,6 @@
       refreshTotals();
     }
 
-    function applyPromoCode() {
-      const inp = document.getElementById('promoInput');
-      const alertBox = document.getElementById('promoAlert');
-      const val = inp.value.trim().toUpperCase();
-
-      const used = localStorage.getItem('promo_zlata_used');
-
-      if (val === 'ZLATA') {
-        if (used === 'true') {
-          alertBox.textContent = '❌ Промокод уже использован ранее.';
-          alertBox.style.color = 'var(--accent-red)';
-          isPromoFree = false;
-          activePromo = "";
-        } else {
-          isPromoFree = true;
-          activePromo = "ZLATA";
-          alertBox.textContent = '✅ Промокод применён: бесплатная доставка!';
-          alertBox.style.color = 'var(--primary)';
-          inp.disabled = true;
-        }
-      } else {
-        alertBox.textContent = '❌ Промокод не найден.';
-        alertBox.style.color = 'var(--accent-red)';
-        isPromoFree = false;
-        activePromo = "";
-      }
-      refreshTotals();
-    }
-
     function refreshTotals() {
       let subtotal = 0;
       let totalQty = 0;
@@ -885,7 +853,7 @@
         subtotal += cart[k].price * cart[k].qty;
       }
 
-      let delivery = (totalQty === 0) ? 0 : ((isPromoFree || subtotal >= 3000) ? 0 : 500);
+      let delivery = (totalQty === 0) ? 0 : (subtotal >= 3000 ? 0 : 500);
       let total = subtotal + delivery;
 
       const badge = document.getElementById('navCartBadge');
@@ -940,15 +908,22 @@
     }
 
     function openCustomRequest() {
-      alert("Напишите в диалог боту наименование товара, который вы хотите заказать — менеджер свяжется с вами и добавит его!");
+      showNotice("Напишите в диалог боту наименование товара, который вы хотите заказать — менеджер свяжется с вами и добавит его!");
     }
 
     async function sendOrder(e) {
       e.preventDefault();
 
+      const submitBtn = document.getElementById('orderSubmitBtn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Отправляем...';
+
       const name = document.getElementById('uName').value.trim();
       const phone = document.getElementById('uPhone').value.trim();
       const addr = document.getElementById('uAddress').value.trim();
+      const promoInput = document.getElementById('promoInput').value.trim().toUpperCase();
+      const promoLabel = promoInput || "нет";
+      const orderId = String(Math.floor(100000 + Math.random() * 900000));
 
       let subtotal = 0;
       let itemsLines = [];
@@ -964,12 +939,11 @@
         }
       }
 
-      let delivery = (isPromoFree || subtotal >= 3000) ? 0 : 500;
+      let delivery = subtotal >= 3000 ? 0 : 500;
       let total = subtotal + delivery;
-      let promoLabel = activePromo || "нет";
 
-      const orderMsg = 
-`📦 НОВЫЙ ЗАКАЗ GREENWAY
+      const orderMsg =
+`📦 НОВЫЙ ЗАКАЗ GREENWAY №${orderId}
 👤 Клиент: ${name}
 📞 Телефон: ${phone}
 📍 Адрес: ${addr}
@@ -982,37 +956,69 @@ ${itemsLines.join('\n')}
 Доставка: ${delivery === 0 ? '0 ₽ (Бесплатно)' : delivery + ' ₽'}
 💰 ИТОГО: ${total} ₽`;
 
-      if (activePromo === 'ZLATA') {
-        localStorage.setItem('promo_zlata_used', 'true');
+      if (GOOGLE_SCRIPT_URL && !GOOGLE_SCRIPT_URL.includes('_example')) {
+        try {
+          await fetch(GOOGLE_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              date: new Date().toLocaleString("ru-RU"),
+              order_id: orderId,
+              name: name,
+              phone: "'" + phone,
+              address: addr,
+              items: itemsLines.join('; '),
+              subtotal: subtotal,
+              delivery: delivery,
+              total: total,
+              promo: promoLabel
+            })
+          });
+        } catch (err) {
+          console.error('Ошибка отправки в таблицу:', err);
+        }
       }
 
-      try {
-        await fetch(GOOGLE_SCRIPT_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({
-            date: new Date().toLocaleString("ru-RU"),
-            name: name,
-            phone: "'" + phone,
-            address: addr,
-            items: itemsLines.join('; '),
-            subtotal: subtotal,
-            delivery: delivery,
-            total: total,
-            promo: promoLabel
-          })
-        });
-      } catch (err) {}
+      if (isTelegram) {
+        const tgPayload = {
+          order_id: orderId,
+          name: name,
+          phone: phone,
+          address: addr,
+          promo: promoLabel,
+          total: total,
+          items: itemsLines.join('\n')
+        };
+
+        showNotice(
+          `✅ Заказ №${orderId} оформлен!\nМы уже передали его менеджеру — скоро свяжемся с вами.`,
+          () => {
+            try { tg.sendData(JSON.stringify(tgPayload)); } catch (_) {}
+            try { tg.close(); } catch (_) {}
+          }
+        );
+
+        cart = {};
+        document.getElementById('promoInput').value = '';
+        closeCart();
+        refreshTotals();
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Оформить заказ';
+        return;
+      }
 
       if (navigator.clipboard) {
         try { await navigator.clipboard.writeText(orderMsg); } catch (_) {}
       }
 
-      alert("✅ Заказ оформлен!\nДанные скопированы в буфер обмена. Отправьте скопированный текст в чат боту для подтверждения менеджером.");
+      showNotice("✅ Заказ оформлен!\nДанные скопированы в буфер обмена. Отправьте скопированный текст в чат боту для подтверждения менеджером.");
       cart = {};
+      document.getElementById('promoInput').value = '';
       closeCart();
       refreshTotals();
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Оформить заказ';
     }
 
     loadCatalog();
