@@ -4,517 +4,87 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Greenway Экомаркет</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- Локальная копия telegram-web-app.js; если файла нет, грузим с telegram.org -->
+  <script src="telegram-web-app.js"></script>
+  <script>window.Telegram || document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>');</script>
+  <script src="https://st.max.ru/js/max-web-app.js"></script>
   <style>
-    :root {
-      --primary: #107c41;
-      --primary-hover: #0b5e31;
-      --bg: #f8faf9;
-      --card-bg: #ffffff;
-      --text: #1f2937;
-      --text-muted: #6b7280;
-      --border: #e5e7eb;
-      --accent-red: #ef4444;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      background-color: var(--bg);
-      color: var(--text);
-      width: 100%;
-      height: 100%;
-      margin: 0;
-      padding: 0;
-    }
-
-    .app-wrapper {
-      width: 100%;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    header {
-      background: #ffffff;
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-shrink: 0;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .brand-title {
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--primary);
-    }
-
-    .categories-bar {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 10px 16px;
-      background: #ffffff;
-      border-bottom: 1px solid var(--border);
-      flex-shrink: 0;
-      scrollbar-width: thin;
-      scrollbar-color: #94a3b8 #f1f5f9;
-    }
-
-    .categories-bar::-webkit-scrollbar {
-      height: 6px;
-    }
-
-    .categories-bar::-webkit-scrollbar-track {
-      background: #f1f5f9;
-      border-radius: 4px;
-      margin: 0 16px;
-    }
-
-    .categories-bar::-webkit-scrollbar-thumb {
-      background: #94a3b8;
-      border-radius: 4px;
-    }
-
-    .cat-chip {
-      padding: 7px 14px;
-      border-radius: 20px;
-      border: 1px solid var(--border);
-      background: #f3f4f6;
-      font-size: 13px;
-      font-weight: 500;
-      white-space: nowrap;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .cat-chip.active {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-    }
-
-    .content-scroll {
-      flex: 1;
-      overflow-y: auto;
-      overflow-x: hidden;
-      padding-bottom: 20px;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .grid-container {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      padding: 14px 16px 8px;
-    }
-
-    .card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .card-img {
-      width: 100%;
-      aspect-ratio: 1;
-      object-fit: contain;
-      border-radius: 8px;
-      margin-bottom: 8px;
-      background: #fff;
-    }
-
-    .card-cat {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-      font-weight: 500;
-    }
-
-    .card-title {
-      font-size: 13px;
-      font-weight: 600;
-      line-height: 1.3;
-      height: 35px;
-      overflow: hidden;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      margin-bottom: 6px;
-    }
-
-    .card-price {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--primary);
-      margin-bottom: 8px;
-    }
-
-    .btn-buy {
-      width: 100%;
-      padding: 9px;
-      background: var(--primary);
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .bottom-banners-wrapper {
-      padding: 8px 16px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .dashed-banner {
-      padding: 18px 16px;
-      background: #ffffff;
-      border: 1.5px dashed var(--primary);
-      border-radius: 14px;
-      text-align: center;
-    }
-
-    .dashed-banner h3 {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--primary);
-      margin-bottom: 6px;
-    }
-
-    .dashed-banner p {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-bottom: 12px;
-      line-height: 1.4;
-    }
-
-    .dashed-banner-btn {
-      display: inline-block;
-      padding: 9px 20px;
-      background: #e8f5e9;
-      color: var(--primary);
-      border: 1px solid var(--primary);
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .bottom-nav {
-      background: #ffffff;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      padding: 8px 10px;
-      flex-shrink: 0;
-      box-shadow: 0 -4px 10px rgba(0,0,0,0.05);
-      z-index: 100;
-    }
-
-    .nav-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: var(--text-muted);
-      font-size: 11px;
-      font-weight: 500;
-      position: relative;
-      flex: 1;
-      padding: 4px 0;
-    }
-
-    .nav-item.active {
-      color: var(--primary);
-      font-weight: 700;
-    }
-
-    .nav-icon {
-      font-size: 20px;
-      line-height: 1;
-    }
-
-    .nav-badge {
-      position: absolute;
-      top: 0px;
-      right: calc(50% - 18px);
-      background: var(--accent-red);
-      color: #fff;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 10px;
-      display: none;
-    }
-
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.6);
-      z-index: 150;
-      align-items: flex-end;
-    }
-
-    .modal-overlay.active {
-      display: flex;
-    }
-
-    .modal-overlay.notice-overlay {
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 300;
-    }
-
-    .modal-sheet {
-      background: #ffffff;
-      width: 100%;
-      max-height: 90vh;
-      border-radius: 20px 20px 0 0;
-      padding: 20px 16px;
-      overflow-y: auto;
-    }
-
-    .notice-card {
-      background: #ffffff;
-      width: 100%;
-      max-width: 380px;
-      border-radius: 18px;
-      padding: 22px 20px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
-      text-align: center;
-    }
-
-    .notice-title {
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--primary);
-      margin-bottom: 10px;
-    }
-
-    .notice-text {
-      font-size: 14px;
-      line-height: 1.5;
-      color: var(--text);
-      white-space: pre-line;
-      overflow-wrap: anywhere;
-      margin-bottom: 18px;
-    }
-
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-
-    .modal-head h2 {
-      font-size: 18px;
-      font-weight: 700;
-    }
-
-    .modal-close {
-      background: none;
-      border: none;
-      font-size: 22px;
-      cursor: pointer;
-      color: var(--text-muted);
-    }
-
-    .cart-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 13px;
-    }
-
-    .qty-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .btn-circle {
-      width: 26px;
-      height: 26px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: #f3f4f6;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    .promo-section {
-      margin: 14px 0 10px;
-    }
-
-    .promo-section input {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 14px;
-      text-transform: uppercase;
-    }
-
-    .promo-note {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 5px;
-    }
-
-    .order-summary {
-      background: #f9fafb;
-      padding: 12px;
-      border-radius: 10px;
-      margin: 14px 0;
-      font-size: 13px;
-    }
-
-    .sum-row {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 6px;
-    }
-
-    .sum-row.total-line {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--primary);
-      border-top: 1px solid var(--border);
-      padding-top: 8px;
-      margin-top: 8px;
-    }
-
-    .input-field {
-      width: 100%;
-      padding: 11px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 14px;
-      margin-bottom: 12px;
-    }
-
-    .btn-final {
-      width: 100%;
-      padding: 14px;
-      background: var(--primary);
-      color: #ffffff;
-      border: none;
-      border-radius: 10px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .perfume-select-group {
-      margin-bottom: 14px;
-    }
-
-    .perfume-select-group label {
-      display: block;
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    .perfume-select-group select {
-      width: 100%;
-      padding: 11px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 14px;
-      background: #fff;
-    }
-
-    .info-modal-body {
-      font-size: 13px;
-      line-height: 1.6;
-      color: var(--text);
-    }
-
-    .info-modal-body h4 {
-      margin: 12px 0 4px;
-      color: var(--primary);
-      font-size: 14px;
-    }
-
-    .faq-item {
-      margin-bottom: 14px;
-      background: #f9fafb;
-      padding: 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-    }
-
-    .faq-item h4 {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--primary);
-      margin-bottom: 4px;
-    }
-
-    .faq-item p {
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.4;
-    }
+    :root { --primary:#107c41; --primary-hover:#0b5e31; --bg:#f8faf9; --card-bg:#fff; --text:#1f2937; --text-muted:#6b7280; --border:#e5e7eb; --accent-red:#ef4444; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; -webkit-tap-highlight-color:transparent; }
+    html, body { background:var(--bg); color:var(--text); width:100%; height:100%; }
+    .app-wrapper { width:100%; height:100vh; height:100dvh; display:flex; flex-direction:column; overflow:hidden; }
+    header { background:#fff; padding:12px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
+    .brand { display:flex; align-items:center; gap:8px; }
+    .brand-title { font-size:17px; font-weight:700; color:var(--primary); }
+    .categories-bar { display:flex; gap:8px; overflow-x:auto; padding:10px 16px; background:#fff; border-bottom:1px solid var(--border); flex-shrink:0; scrollbar-width:thin; scrollbar-color:#94a3b8 #f1f5f9; }
+    .categories-bar::-webkit-scrollbar { height:6px; }
+    .categories-bar::-webkit-scrollbar-track { background:#f1f5f9; border-radius:4px; margin:0 16px; }
+    .categories-bar::-webkit-scrollbar-thumb { background:#94a3b8; border-radius:4px; }
+    .cat-chip { padding:7px 14px; border-radius:20px; border:1px solid var(--border); background:#f3f4f6; font-size:13px; font-weight:500; white-space:nowrap; cursor:pointer; flex-shrink:0; }
+    .cat-chip.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .content-scroll { flex:1; overflow-y:auto; overflow-x:hidden; padding-bottom:20px; -webkit-overflow-scrolling:touch; }
+    .grid-container { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; padding:14px 16px 8px; }
+    .card { background:var(--card-bg); border:1px solid var(--border); border-radius:14px; padding:12px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card-img { width:100%; aspect-ratio:1; object-fit:contain; border-radius:8px; margin-bottom:8px; background:#fff; }
+    .card-cat { font-size:11px; color:var(--text-muted); margin-bottom:4px; font-weight:500; }
+    .card-title { font-size:13px; font-weight:600; line-height:1.3; height:35px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; margin-bottom:6px; }
+    .card-price { font-size:15px; font-weight:700; color:var(--primary); margin-bottom:8px; }
+    .btn-buy { width:100%; padding:9px; background:var(--primary); color:#fff; border:none; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; }
+    .bottom-banners-wrapper { padding:8px 16px 20px; display:flex; flex-direction:column; gap:14px; }
+    .dashed-banner { padding:18px 16px; background:#fff; border:1.5px dashed var(--primary); border-radius:14px; text-align:center; }
+    .dashed-banner h3 { font-size:15px; color:var(--primary); margin-bottom:6px; }
+    .dashed-banner p { font-size:12px; color:var(--text-muted); margin-bottom:12px; line-height:1.4; }
+    .dashed-banner-btn { padding:9px 20px; background:#e8f5e9; color:var(--primary); border:1px solid var(--primary); border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; }
+    .bottom-nav { background:#fff; border-top:1px solid var(--border); display:flex; justify-content:space-around; align-items:center; padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px)); flex-shrink:0; box-shadow:0 -4px 10px rgba(0,0,0,.05); z-index:100; }
+    .nav-item { display:flex; flex-direction:column; align-items:center; gap:3px; background:none; border:none; cursor:pointer; color:var(--text-muted); font-size:11px; font-weight:500; position:relative; flex:1; padding:4px 0; }
+    .nav-item.active { color:var(--primary); font-weight:700; }
+    .nav-icon { font-size:20px; line-height:1; }
+    .nav-badge { position:absolute; top:0; right:calc(50% - 18px); background:var(--accent-red); color:#fff; font-size:10px; font-weight:700; padding:2px 6px; border-radius:10px; display:none; }
+    .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:150; align-items:flex-end; }
+    .modal-overlay.active { display:flex; }
+    .modal-overlay.notice-overlay { align-items:center; justify-content:center; padding:16px; z-index:300; }
+    .modal-sheet { background:#fff; width:100%; max-height:90vh; border-radius:20px 20px 0 0; padding:20px 16px; overflow-y:auto; }
+    .notice-card { background:#fff; width:100%; max-width:380px; border-radius:18px; padding:22px 20px; box-shadow:0 16px 40px rgba(0,0,0,.25); text-align:center; }
+    .notice-title { font-size:17px; font-weight:700; color:var(--primary); margin-bottom:10px; }
+    .notice-text { font-size:14px; line-height:1.5; white-space:pre-line; overflow-wrap:anywhere; margin-bottom:18px; }
+    .modal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+    .modal-head h2 { font-size:18px; }
+    .modal-close { background:none; border:none; font-size:22px; cursor:pointer; color:var(--text-muted); }
+    .cart-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); font-size:13px; }
+    .qty-wrap { display:flex; align-items:center; gap:10px; }
+    .btn-circle { width:26px; height:26px; border-radius:6px; border:1px solid var(--border); background:#f3f4f6; cursor:pointer; font-weight:600; }
+    .promo-section { margin:14px 0 10px; }
+    .promo-section input { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; font-size:16px; text-transform:uppercase; }
+    .promo-note { font-size:11px; color:var(--text-muted); margin-top:5px; }
+    .order-summary { background:#f9fafb; padding:12px; border-radius:10px; margin:14px 0; font-size:13px; }
+    .sum-row { display:flex; justify-content:space-between; gap:8px; margin-bottom:6px; }
+    .sum-row.total-line { font-size:16px; font-weight:700; color:var(--primary); border-top:1px solid var(--border); padding-top:8px; margin-top:8px; }
+    .input-field { width:100%; padding:11px 12px; border:1px solid var(--border); border-radius:8px; font-size:16px; margin-bottom:12px; }
+    .consent { display:flex; gap:8px; font-size:12px; color:var(--text-muted); margin-bottom:12px; }
+    .btn-final { width:100%; padding:14px; background:var(--primary); color:#fff; border:none; border-radius:10px; font-size:15px; font-weight:700; cursor:pointer; }
+    .btn-final:disabled { opacity:.6; }
+    .perfume-select-group { margin-bottom:14px; }
+    .perfume-select-group label { display:block; font-size:12px; color:var(--text-muted); margin-bottom:6px; }
+    .perfume-select-group select { width:100%; padding:11px; border:1px solid var(--border); border-radius:8px; font-size:16px; background:#fff; }
+    .info-modal-body { font-size:13px; line-height:1.6; }
+    .info-modal-body h4 { margin:12px 0 4px; color:var(--primary); font-size:14px; }
+    .faq-item { margin-bottom:14px; background:#f9fafb; padding:12px; border-radius:10px; border:1px solid var(--border); }
+    .faq-item h4 { font-size:13px; margin:0 0 4px; }
+    .faq-item p { font-size:12px; color:var(--text-muted); line-height:1.4; }
   </style>
 </head>
 <body>
-
   <div class="app-wrapper">
-    <header>
-      <div class="brand">
-        <span style="font-size: 20px;">🌿</span>
-        <span class="brand-title">Greenway Экомаркет</span>
-      </div>
-    </header>
-
+    <header><div class="brand"><span style="font-size:20px">🌿</span><span class="brand-title">Greenway Экомаркет</span></div></header>
     <div class="categories-bar" id="categoryTabs"></div>
-
     <div class="content-scroll" id="contentScroll">
       <main class="grid-container" id="cardsContainer"></main>
-
       <section class="bottom-banners-wrapper">
         <div class="dashed-banner" id="perfumeBanner">
           <h3>Духи Enjoy Care (Номерная парфюмерия под заказ)</h3>
           <p>Эквиваленты культовых мировых ароматов из европейских масел (50 мл)</p>
           <button class="dashed-banner-btn" onclick="openPerfumeModal()">Выбрать аромат ✨</button>
         </div>
-
         <div class="dashed-banner" id="customBanner">
           <h3>Не нашли нужный товар?</h3>
           <p>Напишите нам в чат — добавим любую позицию из каталога Greenway индивидуально!</p>
@@ -522,65 +92,30 @@
         </div>
       </section>
     </div>
-
     <nav class="bottom-nav">
-      <button class="nav-item active" onclick="navToHome(this)">
-        <span class="nav-icon">🏠</span>
-        <span>Главная</span>
-      </button>
-      <button class="nav-item" onclick="openFaqModal()">
-        <span class="nav-icon">❓</span>
-        <span>FAQ</span>
-      </button>
-      <button class="nav-item" onclick="openDeliveryModal()">
-        <span class="nav-icon">🚚</span>
-        <span>Доставка</span>
-      </button>
-      <button class="nav-item" onclick="openCart()">
-        <span class="nav-icon">🛒</span>
-        <span>Корзина</span>
-        <span class="nav-badge" id="navCartBadge">0</span>
-      </button>
+      <button class="nav-item active" onclick="navToHome(this)"><span class="nav-icon">🏠</span><span>Главная</span></button>
+      <button class="nav-item" onclick="openModal('faqModal')"><span class="nav-icon">❓</span><span>FAQ</span></button>
+      <button class="nav-item" onclick="openModal('deliveryModal')"><span class="nav-icon">🚚</span><span>Доставка</span></button>
+      <button class="nav-item" onclick="openCart()"><span class="nav-icon">🛒</span><span>Корзина</span><span class="nav-badge" id="navCartBadge">0</span></button>
     </nav>
   </div>
 
-  <!-- Модальное окно FAQ -->
   <div class="modal-overlay" id="faqModal">
     <div class="modal-sheet">
-      <div class="modal-head">
-        <h2>Частые вопросы (FAQ)</h2>
-        <button class="modal-close" onclick="closeFaqModal()">✕</button>
-      </div>
+      <div class="modal-head"><h2>Частые вопросы (FAQ)</h2><button class="modal-close" onclick="closeModal('faqModal')">✕</button></div>
       <div class="info-modal-body">
-        <div class="faq-item">
-          <h4>Это оригинальная продукция Greenway?</h4>
-          <p>Да, абсолютно вся продукция заказывается напрямую со склада Greenway Global и имеет все необходимые сертификаты качества.</p>
-        </div>
-        <div class="faq-item">
-          <h4>Как работают файберы без химии?</h4>
-          <p>В основе лежит японское микроволокно особой структуры: его нити тоньше человеческого волоса в 100 раз. При намокании возникает капиллярный эффект, благодаря чему салфетка втягивает жир и пыль без капли моющих средств.</p>
-        </div>
-        <div class="faq-item">
-          <h4>Что такое номерной парфюм Enjoy Care?</h4>
-          <p>Это оригинальные стойкие духи (20% эфирных масел), созданные в Чехии на заводе EMPIREO. Они выпускаются под номерами во флаконах по мотивам популярных мировых брендов.</p>
-        </div>
-        <div class="faq-item">
-          <h4>Как оплатить и подтвердить заказ?</h4>
-          <p>После оформления заказа в корзине он передаётся менеджеру — мы проверим наличие, учтём промокод (если указан) и пришлём реквизиты для оплаты в чат.</p>
-        </div>
+        <div class="faq-item"><h4>Это оригинальная продукция Greenway?</h4><p>Да, абсолютно вся продукция заказывается напрямую со склада Greenway Global и имеет все необходимые сертификаты качества.</p></div>
+        <div class="faq-item"><h4>Как работают файберы без химии?</h4><p>В основе лежит японское микроволокно особой структуры: его нити тоньше человеческого волоса в 100 раз. При намокании возникает капиллярный эффект, благодаря чему салфетка втягивает жир и пыль без капли моющих средств.</p></div>
+        <div class="faq-item"><h4>Что такое номерной парфюм Enjoy Care?</h4><p>Это оригинальные стойкие духи (20% эфирных масел), созданные в Чехии на заводе EMPIREO. Они выпускаются под номерами во флаконах по мотивам популярных мировых брендов.</p></div>
+        <div class="faq-item"><h4>Как оплатить и подтвердить заказ?</h4><p>После оформления заказа в корзине он передаётся менеджеру — мы проверим наличие, учтём промокод (если указан) и пришлём реквизиты для оплаты в чат.</p></div>
       </div>
-      <button class="btn-final" style="margin-top: 12px;" onclick="closeFaqModal()">Закрыть</button>
+      <button class="btn-final" style="margin-top:12px" onclick="closeModal('faqModal')">Закрыть</button>
     </div>
   </div>
 
-  <!-- Модальное окно духов -->
   <div class="modal-overlay" id="perfumeModal">
     <div class="modal-sheet">
-      <div class="modal-head">
-        <h2>Выбор аромата Enjoy Care</h2>
-        <button class="modal-close" onclick="closePerfumeModal()">✕</button>
-      </div>
-
+      <div class="modal-head"><h2>Выбор аромата Enjoy Care</h2><button class="modal-close" onclick="closeModal('perfumeModal')">✕</button></div>
       <div class="perfume-select-group">
         <label>Линейка:</label>
         <select id="perfumeGender" onchange="onGenderChange()">
@@ -588,78 +123,50 @@
           <option value="men">Мужские ароматы (50 мл)</option>
         </select>
       </div>
-
-      <div class="perfume-select-group">
-        <label>Номер аромата:</label>
-        <select id="perfumeNumber"></select>
-      </div>
-
-      <button class="btn-final" style="margin-top: 10px;" onclick="confirmPerfumeSelection()">Добавить аромат в заказ</button>
+      <div class="perfume-select-group"><label>Номер аромата:</label><select id="perfumeNumber"></select></div>
+      <button class="btn-final" style="margin-top:10px" onclick="confirmPerfumeSelection()">Добавить аромат в заказ</button>
     </div>
   </div>
 
-  <!-- Модальное окно доставки -->
   <div class="modal-overlay" id="deliveryModal">
     <div class="modal-sheet">
-      <div class="modal-head">
-        <h2>Условия доставки</h2>
-        <button class="modal-close" onclick="closeDeliveryModal()">✕</button>
-      </div>
+      <div class="modal-head"><h2>Условия доставки</h2><button class="modal-close" onclick="closeModal('deliveryModal')">✕</button></div>
       <div class="info-modal-body">
         <h4>🌿 Способы получения:</h4>
         <p>• Курьером до двери или до ближайшего пункта выдачи заказов (СДЭК / Почта России).</p>
-
         <h4>💰 Стоимость:</h4>
         <p>• При заказе от 3 000 ₽ — <b>Бесплатно</b>.</p>
         <p>• При заказе до 3 000 ₽ — фиксировано <b>500 ₽</b>.</p>
-
         <h4>⏱ Сроки:</h4>
         <p>Отправка заказа осуществляется в течение 1–2 рабочих дней после согласования менеджером в чате.</p>
       </div>
-      <button class="btn-final" style="margin-top: 16px;" onclick="closeDeliveryModal()">Понятно</button>
+      <button class="btn-final" style="margin-top:16px" onclick="closeModal('deliveryModal')">Понятно</button>
     </div>
   </div>
 
-  <!-- Модальное окно корзины -->
   <div class="modal-overlay" id="cartModal">
     <div class="modal-sheet">
-      <div class="modal-head">
-        <h2>Ваш заказ</h2>
-        <button class="modal-close" onclick="closeCart()">✕</button>
-      </div>
-
+      <div class="modal-head"><h2>Ваш заказ</h2><button class="modal-close" onclick="closeModal('cartModal')">✕</button></div>
       <div id="cartItemsList"></div>
-
       <div class="promo-section">
         <input type="text" id="promoInput" placeholder="Промокод (если есть)">
         <div class="promo-note">Менеджер проверит и учтёт промокод при подтверждении заказа.</div>
       </div>
-
       <div class="order-summary">
-        <div class="sum-row">
-          <span>Сумма товаров:</span>
-          <span id="sumSubtotal">0 ₽</span>
-        </div>
-        <div class="sum-row">
-          <span>Доставка:</span>
-          <span id="sumDelivery">500 ₽</span>
-        </div>
-        <div class="sum-row total-line">
-          <span>К оплате:</span>
-          <span id="sumTotal">0 ₽</span>
-        </div>
+        <div class="sum-row"><span>Сумма товаров:</span><span id="sumSubtotal">0 ₽</span></div>
+        <div class="sum-row"><span>Доставка:</span><span id="sumDelivery">0 ₽</span></div>
+        <div class="sum-row total-line"><span>К оплате:</span><span id="sumTotal">0 ₽</span></div>
       </div>
-
       <form id="orderForm" onsubmit="sendOrder(event)">
-        <input class="input-field" type="text" id="uName" placeholder="Ваше имя *" required>
-        <input class="input-field" type="tel" id="uPhone" placeholder="Телефон *" required>
+        <input class="input-field" type="text" id="uName" placeholder="Ваше имя *" autocomplete="name" required>
+        <input class="input-field" type="tel" id="uPhone" placeholder="Телефон *" autocomplete="tel" required>
         <input class="input-field" type="text" id="uAddress" placeholder="Город и адрес доставки *" required>
+        <label class="consent"><input type="checkbox" required><span>Согласен на обработку персональных данных для оформления и доставки заказа</span></label>
         <button type="submit" class="btn-final" id="orderSubmitBtn">Оформить заказ</button>
       </form>
     </div>
   </div>
 
-  <!-- Модальное окно уведомления (МАКС и браузер) -->
   <div class="modal-overlay notice-overlay" id="noticeModal">
     <div class="notice-card">
       <div class="notice-title" id="noticeTitle">Greenway Экомаркет</div>
@@ -670,404 +177,287 @@
 
   <script>
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyE5AG_urd_UzIfvjxwxyLje1B6YbTy7228F5H0EDNaAv3sXozCtcCcFFAVGdoUYZoz/exec";
+    const CART_KEY = 'greenway_cart';
+    const $ = id => document.getElementById(id);
 
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    const tg = window.Telegram && window.Telegram.WebApp;
     const isTelegram = Boolean(tg && tg.initData);
-
-    if (isTelegram) {
-      tg.ready();
-      tg.expand();
-    }
-
-    let noticeCallback = null;
-
-    function closeNoticeModal() {
-      const modal = document.getElementById('noticeModal');
-      modal.classList.remove('active');
-      const cb = noticeCallback;
-      noticeCallback = null;
-      if (cb) cb();
-    }
-
-    document.getElementById('noticeOkBtn').addEventListener('click', closeNoticeModal);
-
-    function showNotice(text, onOk, title = 'Greenway Экомаркет') {
-      if (isTelegram && typeof tg.showAlert === 'function') {
-        tg.showAlert(text, onOk);
-        return;
-      }
-      noticeCallback = onOk || null;
-      document.getElementById('noticeTitle').textContent = title;
-      document.getElementById('noticeText').textContent = text;
-      document.getElementById('noticeModal').classList.add('active');
-    }
-
-    function getSourceInfo() {
-      const params = new URLSearchParams(window.location.search);
-      const urlSrc = (params.get('src') || '').toLowerCase();
-
-      if (isTelegram) {
-        const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
-        const nick = u && u.username
-          ? '@' + u.username
-          : (u ? [u.first_name, u.last_name].filter(Boolean).join(' ') + ' (id ' + u.id + ')' : 'не указан');
-        return { source: 'Telegram', nick: nick };
-      }
-
-      const ua = (navigator.userAgent || '').toLowerCase();
-      const isMax = urlSrc === 'max' || ua.includes('max') || Boolean(window.WebApp && window.WebApp.initDataUnsafe);
-      if (isMax) {
-        const maxUser = window.WebApp && window.WebApp.initDataUnsafe && window.WebApp.initDataUnsafe.user;
-        const nick = maxUser && maxUser.username
-          ? '@' + maxUser.username
-          : (maxUser ? [maxUser.first_name, maxUser.last_name].filter(Boolean).join(' ') : 'не передан');
-        return { source: 'МАКС', nick: nick };
-      }
-
-      return { source: 'Браузер', nick: 'не передан' };
-    }
+    const max = !isTelegram && window.WebApp && window.WebApp.initData ? window.WebApp : null;
+    if (isTelegram) { tg.ready(); tg.expand(); }
+    if (max && max.ready) max.ready();
 
     const CATEGORY_MAP = {
-      'fibers': 'Дом (Green Fiber)',
-      'biotrim': 'Экочистка (BioTrim)',
-      'mops': 'Швабры и уборка',
-      'health': 'Здоровье (Welllab)',
-      'nutrition': 'Питание (Balancer)',
-      'beauty': 'Красота и уход'
+      fibers: 'Дом (Green Fiber)', biotrim: 'Экочистка (BioTrim)', mops: 'Швабры и уборка',
+      health: 'Здоровье (Welllab)', nutrition: 'Питание (Balancer)', beauty: 'Красота и уход'
     };
-
     const PERFUME_OPTIONS = {
-      women: [
-        "№ 102 (в стиле Amor Amor)",
-        "№ 111 (в стиле Anthology L'Imperatrice 3)",
-        "№ 122 (в стиле Bright Crystal)",
-        "№ 131 (в стиле Chance Eau Tendre)",
-        "№ 148 (в стиле Good Girl Gone Bad)",
-        "№ 150 (в стиле Lost Cherry)",
-        "№ 154 (в стиле Fleur Narcotique)"
-      ],
-      men: [
-        "№ 263 (в стиле Allure Homme Sport)",
-        "№ 285 (в стиле Sauvage)",
-        "№ 290 (в стиле Invictus)",
-        "№ 298 (в стиле Aventus Creed)"
-      ]
+      women: ["№ 102 (в стиле Amor Amor)", "№ 111 (в стиле Anthology L'Imperatrice 3)", "№ 122 (в стиле Bright Crystal)", "№ 131 (в стиле Chance Eau Tendre)", "№ 148 (в стиле Good Girl Gone Bad)", "№ 150 (в стиле Lost Cherry)", "№ 154 (в стиле Fleur Narcotique)"],
+      men: ["№ 263 (в стиле Allure Homme Sport)", "№ 285 (в стиле Sauvage)", "№ 290 (в стиле Invictus)", "№ 298 (в стиле Aventus Creed)"]
     };
 
     let allProducts = [];
     let cart = {};
+    try { cart = JSON.parse(localStorage.getItem(CART_KEY)) || {}; } catch (_) {}
+    let noticeCallback = null;
+    let sending = false;
 
-    function getItemTitle(p) {
-      return p.title || p.name || 'Товар Greenway';
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+    const catKeyOf = p => String(p.category || '').toLowerCase().trim();
+    const getItemTitle = p => p.title || p.name || 'Товар Greenway';
+    const getItemImg = p => p.img || p.image || p.imageUrl || p.photo || '';
+    const isService = c => c === 'custom_request' || c === 'perfume_preorder';
+    // Защита от формул в Google Таблице
+    const safeCell = s => /^[=+\-@]/.test(s) ? "'" + s : s;
+
+    function openModal(id) { $(id).classList.add('active'); }
+    function closeModal(id) { $(id).classList.remove('active'); }
+
+    $('noticeOkBtn').addEventListener('click', () => {
+      closeModal('noticeModal');
+      const cb = noticeCallback;
+      noticeCallback = null;
+      if (cb) cb();
+    });
+
+    function showNotice(text, onOk, title = 'Greenway Экомаркет') {
+      if (isTelegram && tg.isVersionAtLeast && tg.isVersionAtLeast('6.2')) {
+        tg.showAlert(text, onOk);
+        return;
+      }
+      noticeCallback = onOk || null;
+      $('noticeTitle').textContent = title;
+      $('noticeText').textContent = text;
+      openModal('noticeModal');
     }
 
-    function getItemImg(p) {
-      return p.img || p.image || p.imageUrl || p.photo || '';
-    }
-
-    function getItemCatTitle(rawCat) {
-      if (!rawCat) return 'Greenway';
-      const k = String(rawCat).toLowerCase().trim();
-      return CATEGORY_MAP[k] || rawCat;
+    function getSourceInfo() {
+      const host = isTelegram ? tg : max;
+      const u = host && host.initDataUnsafe && host.initDataUnsafe.user;
+      const fullName = u ? [u.first_name, u.last_name].filter(Boolean).join(' ') : '';
+      let nick = 'не передан';
+      if (u) nick = u.username ? '@' + u.username : fullName + ' (id ' + u.id + ')';
+      const src = (new URLSearchParams(location.search).get('src') || '').toLowerCase();
+      const source = isTelegram ? 'Telegram' : (max || src === 'max') ? 'МАКС' : 'Браузер';
+      return { source, nick };
     }
 
     async function loadCatalog() {
+      const cont = $('cardsContainer');
+      cont.innerHTML = '<p style="grid-column:1/-1;text-align:center">Загружаем каталог…</p>';
       try {
-        const res = await fetch('products.json');
+        const res = await fetch('products.json', { cache: 'no-cache' });
+        if (!res.ok) throw new Error(res.status);
         allProducts = await res.json();
+        // Обновляем сохранённую корзину по актуальному каталогу
+        for (const k in cart) {
+          if (cart[k].isPerfume) continue;
+          const p = allProducts.find(x => 'p_' + x.id === k);
+          if (p) { cart[k].title = getItemTitle(p); cart[k].price = Number(p.price) || 0; }
+          else delete cart[k];
+        }
         renderCategoriesBar();
         renderList(allProducts);
+        refreshTotals();
       } catch (err) {
-        console.error("Ошибка загрузки:", err);
+        console.error('Ошибка загрузки:', err);
+        cont.innerHTML = '<div style="grid-column:1/-1;text-align:center"><p style="margin-bottom:10px">Не удалось загрузить каталог.</p><button class="dashed-banner-btn" onclick="loadCatalog()">Повторить</button></div>';
       }
     }
 
     function renderCategoriesBar() {
-      const container = document.getElementById('categoryTabs');
-      const uniqueCats = [...new Set(
-        allProducts
-          .map(p => String(p.category || '').toLowerCase().trim())
-          .filter(c => c && c !== 'custom_request' && c !== 'perfume_preorder')
-      )];
-
-      let html = `<button class="cat-chip active" onclick="filterByCat('all', this)">Все товары</button>`;
-      uniqueCats.forEach(catKey => {
-        const title = CATEGORY_MAP[catKey] || catKey;
-        html += `<button class="cat-chip" onclick="filterByCat('${catKey}', this)">${title}</button>`;
-      });
-
-      container.innerHTML = html;
+      const cats = [...new Set(allProducts.map(catKeyOf).filter(c => c && !isService(c)))];
+      $('categoryTabs').innerHTML = ['all', ...cats].map(c =>
+        `<button class="cat-chip${c === 'all' ? ' active' : ''}" data-cat="${esc(c)}">${esc(c === 'all' ? 'Все товары' : CATEGORY_MAP[c] || c)}</button>`
+      ).join('');
     }
 
-    function filterByCat(catKey, btn) {
-      document.querySelectorAll('.cat-chip').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-
-      if (catKey === 'all') {
-        renderList(allProducts);
-      } else {
-        renderList(allProducts.filter(p => {
-          const c = String(p.category || '').toLowerCase().trim();
-          return c === catKey;
-        }));
-      }
+    function filterByCat(cat) {
+      document.querySelectorAll('.cat-chip').forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
+      renderList(cat === 'all' ? allProducts : allProducts.filter(p => catKeyOf(p) === cat));
     }
+
+    $('categoryTabs').addEventListener('click', e => {
+      const btn = e.target.closest('.cat-chip');
+      if (btn) filterByCat(btn.dataset.cat);
+    });
 
     function renderList(items) {
-      const cont = document.getElementById('cardsContainer');
-      const regular = items.filter(p => {
-        const c = String(p.category || '').toLowerCase().trim();
+      $('cardsContainer').innerHTML = items.filter(p => {
         const t = getItemTitle(p).toLowerCase();
-        return c !== 'custom_request' && c !== 'perfume_preorder' && !t.includes('не нашли нужный товар') && !t.includes('духи enjoy care');
-      });
-
-      cont.innerHTML = regular.map(p => {
-        const title = getItemTitle(p);
-        const img = getItemImg(p);
-        const price = p.price || 0;
-        const catName = getItemCatTitle(p.category);
-
-        return `
-          <div class="card">
-            <img class="card-img" src="${img}" alt="${title}">
-            <div>
-              <div class="card-cat">${catName}</div>
-              <div class="card-title">${title}</div>
-              <div class="card-price">${price} ₽</div>
-            </div>
-            <button class="btn-buy" onclick="addItem(${p.id})">В корзину</button>
+        return !isService(catKeyOf(p)) && !t.includes('не нашли нужный товар') && !t.includes('духи enjoy care');
+      }).map(p => `
+        <div class="card">
+          <img class="card-img" src="${esc(getItemImg(p))}" alt="${esc(getItemTitle(p))}" loading="lazy">
+          <div>
+            <div class="card-cat">${esc(CATEGORY_MAP[catKeyOf(p)] || p.category || 'Greenway')}</div>
+            <div class="card-title">${esc(getItemTitle(p))}</div>
+            <div class="card-price">${esc(p.price || 0)} ₽</div>
           </div>
-        `;
-      }).join('');
+          <button class="btn-buy" data-id="${esc(p.id)}">В корзину</button>
+        </div>`).join('');
+    }
+
+    $('cardsContainer').addEventListener('click', e => {
+      const btn = e.target.closest('.btn-buy');
+      if (!btn) return;
+      const p = allProducts.find(x => String(x.id) === btn.dataset.id);
+      if (!p) return;
+      addToCart('p_' + p.id, { title: getItemTitle(p), price: Number(p.price) || 0, isPerfume: false });
+      btn.textContent = 'Добавлено ✓';
+      setTimeout(() => btn.textContent = 'В корзину', 1000);
+    });
+
+    function addToCart(key, item) {
+      if (cart[key]) cart[key].qty += 1;
+      else cart[key] = { ...item, qty: 1 };
+      refreshTotals();
     }
 
     function navToHome(btn) {
       document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      document.getElementById('contentScroll').scrollTo({ top: 0, behavior: 'smooth' });
-      filterByCat('all', document.querySelector('.cat-chip'));
-    }
-
-    function openFaqModal() {
-      document.getElementById('faqModal').classList.add('active');
-    }
-
-    function closeFaqModal() {
-      document.getElementById('faqModal').classList.remove('active');
-    }
-
-    function openDeliveryModal() {
-      document.getElementById('deliveryModal').classList.add('active');
-    }
-
-    function closeDeliveryModal() {
-      document.getElementById('deliveryModal').classList.remove('active');
+      $('contentScroll').scrollTo({ top: 0, behavior: 'smooth' });
+      filterByCat('all');
     }
 
     function openPerfumeModal() {
-      document.getElementById('perfumeGender').value = 'women';
+      $('perfumeGender').value = 'women';
       onGenderChange();
-      document.getElementById('perfumeModal').classList.add('active');
+      openModal('perfumeModal');
     }
 
     function onGenderChange() {
-      const gender = document.getElementById('perfumeGender').value;
-      const select = document.getElementById('perfumeNumber');
-      select.innerHTML = PERFUME_OPTIONS[gender].map(num => `<option value="${num}">${num}</option>`).join('');
-    }
-
-    function closePerfumeModal() {
-      document.getElementById('perfumeModal').classList.remove('active');
+      $('perfumeNumber').innerHTML = PERFUME_OPTIONS[$('perfumeGender').value]
+        .map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
     }
 
     function confirmPerfumeSelection() {
-      const fragrance = document.getElementById('perfumeNumber').value;
-      const key = `perfume_${fragrance}`;
-
-      if (cart[key]) {
-        cart[key].qty += 1;
-      } else {
-        cart[key] = {
-          title: `Духи Enjoy Care (${fragrance})`,
-          price: 0,
-          isPerfume: true,
-          qty: 1
-        };
-      }
-      closePerfumeModal();
-      refreshTotals();
+      const f = $('perfumeNumber').value;
+      addToCart('perfume_' + f, { title: `Духи Enjoy Care (${f})`, price: 0, isPerfume: true });
+      closeModal('perfumeModal');
     }
 
-    function addItem(id) {
-      const p = allProducts.find(x => x.id === id);
-      if (!p) return;
-      const key = `p_${id}`;
-
-      if (cart[key]) {
-        cart[key].qty += 1;
-      } else {
-        cart[key] = {
-          title: getItemTitle(p),
-          price: p.price || 0,
-          isPerfume: false,
-          qty: 1
-        };
-      }
-      refreshTotals();
-    }
-
-    function changeQty(key, delta) {
-      if (!cart[key]) return;
-      cart[key].qty += delta;
-      if (cart[key].qty <= 0) delete cart[key];
-      renderCartRows();
-      refreshTotals();
+    function getTotals() {
+      const rows = Object.values(cart);
+      const qty = rows.reduce((s, r) => s + r.qty, 0);
+      const subtotal = rows.reduce((s, r) => s + r.price * r.qty, 0);
+      const hasPerfume = rows.some(r => r.isPerfume);
+      const onlyPerfume = hasPerfume && rows.every(r => r.isPerfume);
+      const delivery = qty === 0 || onlyPerfume || subtotal >= 3000 ? 0 : 500;
+      return { qty, subtotal, delivery, total: subtotal + delivery, hasPerfume, onlyPerfume };
     }
 
     function refreshTotals() {
-      let subtotal = 0;
-      let totalQty = 0;
-
-      for (const k in cart) {
-        totalQty += cart[k].qty;
-        subtotal += cart[k].price * cart[k].qty;
-      }
-
-      let delivery = (totalQty === 0) ? 0 : (subtotal >= 3000 ? 0 : 500);
-      let total = subtotal + delivery;
-
-      const badge = document.getElementById('navCartBadge');
-      if (totalQty > 0) {
-        badge.style.display = 'block';
-        badge.textContent = totalQty;
-      } else {
-        badge.style.display = 'none';
-        closeCart();
-      }
-
-      document.getElementById('sumSubtotal').textContent = `${subtotal} ₽`;
-      document.getElementById('sumDelivery').textContent = delivery === 0 ? '0 ₽ (Бесплатно)' : `${delivery} ₽`;
-      document.getElementById('sumTotal').textContent = `${total} ₽`;
+      const t = getTotals();
+      try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (_) {}
+      $('navCartBadge').style.display = t.qty ? 'block' : 'none';
+      $('navCartBadge').textContent = t.qty;
+      if (!t.qty) closeModal('cartModal');
+      const ask = 'уточнит менеджер';
+      const extra = t.hasPerfume ? ' + духи' : '';
+      $('sumSubtotal').textContent = t.onlyPerfume ? ask : `${t.subtotal} ₽${extra}`;
+      $('sumDelivery').textContent = t.onlyPerfume ? ask : t.delivery ? `${t.delivery} ₽` : '0 ₽ (Бесплатно)';
+      $('sumTotal').textContent = t.onlyPerfume ? ask : `${t.total} ₽${extra}`;
     }
 
     function openCart() {
       renderCartRows();
-      document.getElementById('cartModal').classList.add('active');
-    }
-
-    function closeCart() {
-      document.getElementById('cartModal').classList.remove('active');
+      openModal('cartModal');
     }
 
     function renderCartRows() {
-      const cont = document.getElementById('cartItemsList');
       const keys = Object.keys(cart);
-      if (keys.length === 0) {
-        cont.innerHTML = '<div style="padding:15px; text-align:center; color:#6b7280;">Корзина пуста</div>';
-        return;
-      }
-
-      cont.innerHTML = keys.map(k => {
-        const row = cart[k];
-        const priceLabel = row.isPerfume ? 'стоимость уточнит менеджер' : `${row.price} ₽ × ${row.qty} шт.`;
-
+      $('orderSubmitBtn').disabled = sending || !keys.length;
+      $('cartItemsList').innerHTML = keys.length ? keys.map(k => {
+        const r = cart[k];
         return `
           <div class="cart-row">
             <div>
-              <div style="font-weight:600;">${row.title}</div>
-              <div style="color:var(--text-muted); font-size:11px;">${priceLabel}</div>
+              <div style="font-weight:600">${esc(r.title)}</div>
+              <div style="color:var(--text-muted);font-size:11px">${r.isPerfume ? 'стоимость уточнит менеджер' : `${r.price} ₽ × ${r.qty} шт.`}</div>
             </div>
             <div class="qty-wrap">
-              <button class="btn-circle" onclick="changeQty('${k}', -1)">−</button>
-              <span>${row.qty}</span>
-              <button class="btn-circle" onclick="changeQty('${k}', 1)">+</button>
+              <button class="btn-circle" data-key="${esc(k)}" data-delta="-1">−</button>
+              <span>${r.qty}</span>
+              <button class="btn-circle" data-key="${esc(k)}" data-delta="1">+</button>
             </div>
-          </div>
-        `;
-      }).join('');
+          </div>`;
+      }).join('') : '<div style="padding:15px;text-align:center;color:#6b7280">Корзина пуста</div>';
     }
 
+    $('cartItemsList').addEventListener('click', e => {
+      const btn = e.target.closest('.btn-circle');
+      if (!btn || sending) return;
+      const k = btn.dataset.key;
+      if (!cart[k]) return;
+      cart[k].qty += Number(btn.dataset.delta);
+      if (cart[k].qty <= 0) delete cart[k];
+      renderCartRows();
+      refreshTotals();
+    });
+
     function openCustomRequest() {
-      showNotice("Напишите в диалог боту наименование товара, который вы хотите заказать — менеджер свяжется с вами и добавит его!");
+      showNotice('Напишите в диалог боту наименование товара, который вы хотите заказать — менеджер свяжется с вами и добавит его!');
     }
 
     async function sendOrder(e) {
       e.preventDefault();
+      const t = getTotals();
+      if (sending || !t.qty) return;
+      sending = true;
+      const btn = $('orderSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Отправляем...';
 
-      const submitBtn = document.getElementById('orderSubmitBtn');
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Отправляем...';
-
-      const name = document.getElementById('uName').value.trim();
-      const phone = document.getElementById('uPhone').value.trim();
-      const addr = document.getElementById('uAddress').value.trim();
-      const promoInput = document.getElementById('promoInput').value.trim().toUpperCase();
-      const promoLabel = promoInput || "нет";
       const orderId = String(Math.floor(100000 + Math.random() * 900000));
-      const srcInfo = getSourceInfo();
+      const src = getSourceInfo();
+      const items = Object.values(cart).map(r =>
+        `${r.title} — ${r.qty} шт. (${r.isPerfume ? 'цена по запросу' : r.price * r.qty + ' ₽'})`
+      ).join('; ');
 
-      let subtotal = 0;
-      let itemsLines = [];
-
-      for (const k in cart) {
-        const row = cart[k];
-        const sum = row.price * row.qty;
-        subtotal += sum;
-        if (row.isPerfume) {
-          itemsLines.push(`${row.title} — ${row.qty} шт. (цена по запросу)`);
-        } else {
-          itemsLines.push(`${row.title} — ${row.qty} шт. (${sum} ₽)`);
+      try {
+        const res = await fetch(GOOGLE_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            date: new Date().toLocaleString('ru-RU'),
+            order_id: orderId,
+            name: safeCell($('uName').value.trim()),
+            phone: "'" + $('uPhone').value.trim(),
+            address: safeCell($('uAddress').value.trim()),
+            items,
+            subtotal: t.subtotal,
+            delivery: t.delivery,
+            total: t.total,
+            promo: safeCell($('promoInput').value.trim().toUpperCase() || 'нет'),
+            source: src.source,
+            username: safeCell(src.nick)
+          })
+        });
+        const answer = (await res.text()).trim();
+        // HTML в ответе означает страницу ошибки Apps Script
+        if (!res.ok || answer.startsWith('<') || /"(ok|success)"\s*:\s*false|"(result|status)"\s*:\s*"error"/.test(answer)) {
+          throw new Error(answer.slice(0, 200));
         }
-      }
-
-      let delivery = subtotal >= 3000 ? 0 : 500;
-      let total = subtotal + delivery;
-
-      if (GOOGLE_SCRIPT_URL && !GOOGLE_SCRIPT_URL.includes('_example')) {
-        try {
-          await fetch(GOOGLE_SCRIPT_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              date: new Date().toLocaleString("ru-RU"),
-              order_id: orderId,
-              name: name,
-              phone: "'" + phone,
-              address: addr,
-              items: itemsLines.join('; '),
-              subtotal: subtotal,
-              delivery: delivery,
-              total: total,
-              promo: promoLabel,
-              source: srcInfo.source,
-              username: srcInfo.nick
-            })
-          });
-        } catch (err) {
-          console.error('Ошибка отправки в таблицу:', err);
-        }
+      } catch (err) {
+        console.error('Ошибка отправки:', err);
+        showNotice('Не удалось отправить заказ. Корзина сохранена — попробуйте ещё раз или напишите нам в чат.');
+        return;
+      } finally {
+        sending = false;
+        btn.disabled = false;
+        btn.textContent = 'Оформить заказ';
       }
 
       cart = {};
-      document.getElementById('orderForm').reset();
-      closeCart();
+      $('orderForm').reset();
       refreshTotals();
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Оформить заказ';
 
-      const doneMsg = `✅ Заказ №${orderId} оформлен!\nМы уже передали его менеджеру — скоро свяжемся с вами.`;
-
-      if (isTelegram) {
-        showNotice(doneMsg, () => {
-          try { tg.close(); } catch (_) {}
-        });
-        return;
-      }
-
-      showNotice(doneMsg, null, 'Заказ оформлен');
+      const msg = `✅ Заказ №${orderId} оформлен!\nМы уже передали его менеджеру — скоро свяжемся с вами.`;
+      showNotice(msg, isTelegram ? () => tg.close() : null, 'Заказ оформлен');
     }
 
+    refreshTotals();
     loadCatalog();
   </script>
 </body>
