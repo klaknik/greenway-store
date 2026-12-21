@@ -71,6 +71,7 @@
     .faq-item { margin-bottom:14px; background:#f9fafb; padding:12px; border-radius:10px; border:1px solid var(--border); }
     .faq-item h4 { font-size:13px; margin:0 0 4px; }
     .faq-item p { font-size:12px; color:var(--text-muted); line-height:1.4; }
+    .hp-field { position:absolute; left:-9999px; width:1px; height:1px; opacity:0; pointer-events:none; }
   </style>
 </head>
 <body>
@@ -158,6 +159,7 @@
         <div class="sum-row total-line"><span>К оплате:</span><span id="sumTotal">0 ₽</span></div>
       </div>
       <form id="orderForm" onsubmit="sendOrder(event)">
+        <input class="hp-field" type="text" id="uHp" name="website" tabindex="-1" autocomplete="off">
         <input class="input-field" type="text" id="uName" placeholder="Ваше имя *" autocomplete="name" required>
         <input class="input-field" type="tel" id="uPhone" placeholder="Телефон *" autocomplete="tel" required>
         <input class="input-field" type="text" id="uAddress" placeholder="Город и адрес доставки *" required>
@@ -422,6 +424,7 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             date: new Date().toLocaleString('ru-RU'),
+            hp: ($('uHp') && $('uHp').value) || '',
             name: safeCell($('uName').value.trim()),
             phone: "'" + $('uPhone').value.trim(),
             address: safeCell($('uAddress').value.trim()),
