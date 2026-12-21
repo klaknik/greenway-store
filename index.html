@@ -286,6 +286,13 @@
       display: flex;
     }
 
+    .modal-overlay.notice-overlay {
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 300;
+    }
+
     .modal-sheet {
       background: #ffffff;
       width: 100%;
@@ -293,6 +300,32 @@
       border-radius: 20px 20px 0 0;
       padding: 20px 16px;
       overflow-y: auto;
+    }
+
+    .notice-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 380px;
+      border-radius: 18px;
+      padding: 22px 20px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+      text-align: center;
+    }
+
+    .notice-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .notice-text {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text);
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+      margin-bottom: 18px;
     }
 
     .modal-head {
@@ -617,12 +650,21 @@
         </div>
       </div>
 
-      <form onsubmit="sendOrder(event)">
+      <form id="orderForm" onsubmit="sendOrder(event)">
         <input class="input-field" type="text" id="uName" placeholder="Ваше имя *" required>
         <input class="input-field" type="tel" id="uPhone" placeholder="Телефон *" required>
         <input class="input-field" type="text" id="uAddress" placeholder="Город и адрес доставки *" required>
         <button type="submit" class="btn-final" id="orderSubmitBtn">Оформить заказ</button>
       </form>
+    </div>
+  </div>
+
+  <!-- Модальное окно уведомления (МАКС и браузер) -->
+  <div class="modal-overlay notice-overlay" id="noticeModal">
+    <div class="notice-card">
+      <div class="notice-title" id="noticeTitle">Greenway Экомаркет</div>
+      <div class="notice-text" id="noticeText"></div>
+      <button type="button" class="btn-final" id="noticeOkBtn">Хорошо</button>
     </div>
   </div>
 
@@ -637,13 +679,27 @@
       tg.expand();
     }
 
-    function showNotice(text, onOk) {
+    let noticeCallback = null;
+
+    function closeNoticeModal() {
+      const modal = document.getElementById('noticeModal');
+      modal.classList.remove('active');
+      const cb = noticeCallback;
+      noticeCallback = null;
+      if (cb) cb();
+    }
+
+    document.getElementById('noticeOkBtn').addEventListener('click', closeNoticeModal);
+
+    function showNotice(text, onOk, title = 'Greenway Экомаркет') {
       if (isTelegram && typeof tg.showAlert === 'function') {
         tg.showAlert(text, onOk);
-      } else {
-        alert(text);
-        if (onOk) onOk();
+        return;
       }
+      noticeCallback = onOk || null;
+      document.getElementById('noticeTitle').textContent = title;
+      document.getElementById('noticeText').textContent = text;
+      document.getElementById('noticeModal').classList.add('active');
     }
 
     function getSourceInfo() {
@@ -994,25 +1050,22 @@
       }
 
       cart = {};
-      document.getElementById('promoInput').value = '';
+      document.getElementById('orderForm').reset();
       closeCart();
       refreshTotals();
       submitBtn.disabled = false;
       submitBtn.textContent = 'Оформить заказ';
 
+      const doneMsg = `✅ Заказ №${orderId} оформлен!\nМы уже передали его менеджеру — скоро свяжемся с вами.`;
+
       if (isTelegram) {
-        showNotice(
-          `✅ Заказ №${orderId} оформлен!\nМы уже передали его менеджеру — скоро свяжемся с вами.`,
-          () => {
-            try { tg.close(); } catch (_) {}
-          }
-        );
+        showNotice(doneMsg, () => {
+          try { tg.close(); } catch (_) {}
+        });
         return;
       }
 
-      showNotice(
-        `✅ Заказ №${orderId} оформлен!\nМы уже передали его менеджеру — скоро свяжемся с вами.`
-      );
+      showNotice(doneMsg, null, 'Заказ оформлен');
     }
 
     loadCatalog();
