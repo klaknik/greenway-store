@@ -409,11 +409,12 @@
       btn.disabled = true;
       btn.textContent = 'Отправляем...';
 
-      const orderId = String(Math.floor(100000 + Math.random() * 900000));
       const src = getSourceInfo();
       const items = Object.values(cart).map(r =>
         `${r.title} — ${r.qty} шт. (${r.isPerfume ? 'цена по запросу' : r.price * r.qty + ' ₽'})`
       ).join('; ');
+
+      let serverOrderId = '';
 
       try {
         const res = await fetch(GOOGLE_SCRIPT_URL, {
@@ -421,7 +422,6 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             date: new Date().toLocaleString('ru-RU'),
-            order_id: orderId,
             name: safeCell($('uName').value.trim()),
             phone: "'" + $('uPhone').value.trim(),
             address: safeCell($('uAddress').value.trim()),
@@ -439,6 +439,10 @@
         if (!res.ok || answer.startsWith('<') || /"(ok|success)"\s*:\s*false|"(result|status)"\s*:\s*"error"/.test(answer)) {
           throw new Error(answer.slice(0, 200));
         }
+        try {
+          const parsed = JSON.parse(answer);
+          if (parsed && parsed.order_id) serverOrderId = String(parsed.order_id);
+        } catch (_) {}
       } catch (err) {
         console.error('Ошибка отправки:', err);
         showNotice('Не удалось отправить заказ. Корзина сохранена — попробуйте ещё раз или напишите нам в чат.');
@@ -453,7 +457,9 @@
       $('orderForm').reset();
       refreshTotals();
 
-      const msg = `✅ Заказ №${orderId} оформлен!\nМы уже передали его менеджеру — скоро свяжемся с вами.`;
+      const msg = serverOrderId
+        ? `✅ Заказ №${serverOrderId} оформлен!\nМы уже передали его менеджеру — скоро свяжемся с вами.`
+        : `✅ Заказ оформлен!\nМы уже передали его менеджеру — скоро свяжемся с вами.`;
       showNotice(msg, isTelegram ? () => tg.close() : null, 'Заказ оформлен');
     }
 
