@@ -793,7 +793,16 @@
     function onGenderChange() {
       const gender = document.getElementById('perfumeGender').value;
       const select = document.getElementById('perfumeNumber');
-      select.innerHTML = PERFUME_OPTIONS[gender].map(num => `<option value="${num}">${num}</option>`).join(''); }  function closePerfumeModal() { document.getElementById('perfumeModal').classList.remove('active'); }  function confirmPerfumeSelection() { const fragrance = document.getElementById('perfumeNumber').value; const key = `perfume_${fragrance}`;
+      select.innerHTML = PERFUME_OPTIONS[gender].map(num => `<option value="${num}">${num}</option>`).join('');
+    }
+
+    function closePerfumeModal() {
+      document.getElementById('perfumeModal').classList.remove('active');
+    }
+
+    function confirmPerfumeSelection() {
+      const fragrance = document.getElementById('perfumeNumber').value;
+      const key = `perfume_${fragrance}`;
 
       if (cart[key]) {
         cart[key].qty += 1;
@@ -812,8 +821,53 @@
     function addItem(id) {
       const p = allProducts.find(x => x.id === id);
       if (!p) return;
-      const key = `p_${id}`;  if (cart[key]) { cart[key].qty += 1; } else { cart[key] = { title: getItemTitle(p), price: p.price \vert{}\vert{} 0, isPerfume: false, qty: 1 }; } refreshTotals(); }  function changeQty(key, delta) { if (!cart[key]) return; cart[key].qty += delta; if (cart[key].qty <= 0) delete cart[key]; renderCartRows(); refreshTotals(); }  function refreshTotals() { let subtotal = 0; let totalQty = 0;  for (const k in cart) { totalQty += cart[k].qty; subtotal += cart[k].price * cart[k].qty; }  let delivery = (totalQty === 0) ? 0 : (subtotal >= 3000 ? 0 : 500); let total = subtotal + delivery;  const badge = document.getElementById('navCartBadge'); if (totalQty > 0) { badge.style.display = 'block'; badge.textContent = totalQty; } else { badge.style.display = 'none'; closeCart(); }  document.getElementById('sumSubtotal').textContent = `${subtotal} ₽`;
-      document.getElementById('sumDelivery').textContent = delivery === 0 ? '0 ₽ (Бесплатно)' : `${delivery} ₽`; document.getElementById('sumTotal').textContent = `${total} ₽`;
+      const key = `p_${id}`;
+
+      if (cart[key]) {
+        cart[key].qty += 1;
+      } else {
+        cart[key] = {
+          title: getItemTitle(p),
+          price: p.price || 0,
+          isPerfume: false,
+          qty: 1
+        };
+      }
+      refreshTotals();
+    }
+
+    function changeQty(key, delta) {
+      if (!cart[key]) return;
+      cart[key].qty += delta;
+      if (cart[key].qty <= 0) delete cart[key];
+      renderCartRows();
+      refreshTotals();
+    }
+
+    function refreshTotals() {
+      let subtotal = 0;
+      let totalQty = 0;
+
+      for (const k in cart) {
+        totalQty += cart[k].qty;
+        subtotal += cart[k].price * cart[k].qty;
+      }
+
+      let delivery = (totalQty === 0) ? 0 : (subtotal >= 3000 ? 0 : 500);
+      let total = subtotal + delivery;
+
+      const badge = document.getElementById('navCartBadge');
+      if (totalQty > 0) {
+        badge.style.display = 'block';
+        badge.textContent = totalQty;
+      } else {
+        badge.style.display = 'none';
+        closeCart();
+      }
+
+      document.getElementById('sumSubtotal').textContent = `${subtotal} ₽`;
+      document.getElementById('sumDelivery').textContent = delivery === 0 ? '0 ₽ (Бесплатно)' : `${delivery} ₽`;
+      document.getElementById('sumTotal').textContent = `${total} ₽`;
     }
 
     function openCart() {
@@ -846,4 +900,117 @@
             <div class="qty-wrap">
               <button class="btn-circle" onclick="changeQty('${k}', -1)">−</button>
               <span>${row.qty}</span>
-              <button class="btn
+              <button class="btn-circle" onclick="changeQty('${k}', 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openCustomRequest() {
+      showNotice("Напишите в диалог боту наименование товара, который вы хотите заказать — менеджер свяжется с вами и добавит его!");
+    }
+
+    async function sendOrder(e) {
+      e.preventDefault();
+
+      const submitBtn = document.getElementById('orderSubmitBtn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Отправляем...';
+
+      const name = document.getElementById('uName').value.trim();
+      const phone = document.getElementById('uPhone').value.trim();
+      const addr = document.getElementById('uAddress').value.trim();
+      const promoInput = document.getElementById('promoInput').value.trim().toUpperCase();
+      const promoLabel = promoInput || "нет";
+      const orderId = String(Math.floor(100000 + Math.random() * 900000));
+
+      let subtotal = 0;
+      let itemsLines = [];
+
+      for (const k in cart) {
+        const row = cart[k];
+        const sum = row.price * row.qty;
+        subtotal += sum;
+        if (row.isPerfume) {
+          itemsLines.push(`${row.title} — ${row.qty} шт. (цена по запросу)`);
+        } else {
+          itemsLines.push(`${row.title} — ${row.qty} шт. (${sum} ₽)`);
+        }
+      }
+
+      let delivery = subtotal >= 3000 ? 0 : 500;
+      let total = subtotal + delivery;
+
+      const orderMsg =
+`📦 НОВЫЙ ЗАКАЗ GREENWAY №${orderId}
+👤 Клиент: ${name}
+📞 Телефон: ${phone}
+📍 Адрес: ${addr}
+🎟 Промокод: ${promoLabel}
+
+Состав заказа:
+${itemsLines.join('\n')}
+
+Сумма товаров: ${subtotal} ₽
+Доставка: ${delivery === 0 ? '0 ₽ (Бесплатно)' : delivery + ' ₽'}
+💰 ИТОГО: ${total} ₽`;
+
+      if (GOOGLE_SCRIPT_URL && !GOOGLE_SCRIPT_URL.includes('_example')) {
+        try {
+          await fetch(GOOGLE_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              date: new Date().toLocaleString("ru-RU"),
+              order_id: orderId,
+              name: name,
+              phone: "'" + phone,
+              address: addr,
+              items: itemsLines.join('; '),
+              subtotal: subtotal,
+              delivery: delivery,
+              total: total,
+              promo: promoLabel
+            })
+          });
+        } catch (err) {
+          console.error('Ошибка отправки в таблицу:', err);
+        }
+      }
+
+      if (isTelegram) {
+        showNotice(
+          `✅ Заказ №${orderId} оформлен!\nМы уже передали его менеджеру — скоро свяжемся с вами.`,
+          () => {
+            try { tg.close(); } catch (_) {}
+          }
+        );
+
+        cart = {};
+        document.getElementById('promoInput').value = '';
+        closeCart();
+        refreshTotals();
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Оформить заказ';
+        return;
+      }
+
+      if (navigator.clipboard) {
+        try { await navigator.clipboard.writeText(orderMsg); } catch (_) {}
+      }
+
+      showNotice("✅ Заказ оформлен!\nДанные скопированы в буфер обмена. Отправьте скопированный текст в чат боту для подтверждения менеджером.");
+      cart = {};
+      document.getElementById('promoInput').value = '';
+      closeCart();
+      refreshTotals();
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Оформить заказ';
+    }
+
+    loadCatalog();
+  </script>
+</body>
+</html>
