@@ -627,7 +627,6 @@
   </div>
 
   <script>
-    // ВСТАВЬ СЮДА СВОЮ НАСТОЯЩУЮ ССЫЛКУ ИЗ GOOGLE APPS SCRIPT (без "_example")
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyE5AG_urd_UzIfvjxwxyLje1B6YbTy7228F5H0EDNaAv3sXozCtcCcFFAVGdoUYZoz/exec";
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -645,6 +644,31 @@
         alert(text);
         if (onOk) onOk();
       }
+    }
+
+    function getSourceInfo() {
+      const params = new URLSearchParams(window.location.search);
+      const urlSrc = (params.get('src') || '').toLowerCase();
+
+      if (isTelegram) {
+        const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+        const nick = u && u.username
+          ? '@' + u.username
+          : (u ? [u.first_name, u.last_name].filter(Boolean).join(' ') + ' (id ' + u.id + ')' : 'не указан');
+        return { source: 'Telegram', nick: nick };
+      }
+
+      const ua = (navigator.userAgent || '').toLowerCase();
+      const isMax = urlSrc === 'max' || ua.includes('max') || Boolean(window.WebApp && window.WebApp.initDataUnsafe);
+      if (isMax) {
+        const maxUser = window.WebApp && window.WebApp.initDataUnsafe && window.WebApp.initDataUnsafe.user;
+        const nick = maxUser && maxUser.username
+          ? '@' + maxUser.username
+          : (maxUser ? [maxUser.first_name, maxUser.last_name].filter(Boolean).join(' ') : 'не передан');
+        return { source: 'МАКС', nick: nick };
+      }
+
+      return { source: 'Браузер', nick: 'не передан' };
     }
 
     const CATEGORY_MAP = {
@@ -924,6 +948,7 @@
       const promoInput = document.getElementById('promoInput').value.trim().toUpperCase();
       const promoLabel = promoInput || "нет";
       const orderId = String(Math.floor(100000 + Math.random() * 900000));
+      const srcInfo = getSourceInfo();
 
       let subtotal = 0;
       let itemsLines = [];
@@ -942,20 +967,6 @@
       let delivery = subtotal >= 3000 ? 0 : 500;
       let total = subtotal + delivery;
 
-      const orderMsg =
-`📦 НОВЫЙ ЗАКАЗ GREENWAY №${orderId}
-👤 Клиент: ${name}
-📞 Телефон: ${phone}
-📍 Адрес: ${addr}
-🎟 Промокод: ${promoLabel}
-
-Состав заказа:
-${itemsLines.join('\n')}
-
-Сумма товаров: ${subtotal} ₽
-Доставка: ${delivery === 0 ? '0 ₽ (Бесплатно)' : delivery + ' ₽'}
-💰 ИТОГО: ${total} ₽`;
-
       if (GOOGLE_SCRIPT_URL && !GOOGLE_SCRIPT_URL.includes('_example')) {
         try {
           await fetch(GOOGLE_SCRIPT_URL, {
@@ -972,13 +983,22 @@ ${itemsLines.join('\n')}
               subtotal: subtotal,
               delivery: delivery,
               total: total,
-              promo: promoLabel
+              promo: promoLabel,
+              source: srcInfo.source,
+              username: srcInfo.nick
             })
           });
         } catch (err) {
           console.error('Ошибка отправки в таблицу:', err);
         }
       }
+
+      cart = {};
+      document.getElementById('promoInput').value = '';
+      closeCart();
+      refreshTotals();
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Оформить заказ';
 
       if (isTelegram) {
         showNotice(
@@ -987,27 +1007,12 @@ ${itemsLines.join('\n')}
             try { tg.close(); } catch (_) {}
           }
         );
-
-        cart = {};
-        document.getElementById('promoInput').value = '';
-        closeCart();
-        refreshTotals();
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Оформить заказ';
         return;
       }
 
-      if (navigator.clipboard) {
-        try { await navigator.clipboard.writeText(orderMsg); } catch (_) {}
-      }
-
-      showNotice("✅ Заказ оформлен!\nДанные скопированы в буфер обмена. Отправьте скопированный текст в чат боту для подтверждения менеджером.");
-      cart = {};
-      document.getElementById('promoInput').value = '';
-      closeCart();
-      refreshTotals();
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Оформить заказ';
+      showNotice(
+        `✅ Заказ №${orderId} оформлен!\nМы уже передали его менеджеру — скоро свяжемся с вами.`
+      );
     }
 
     loadCatalog();
